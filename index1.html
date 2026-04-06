@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sistem Tiket Bas C++</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f4f4f4; }
+        .bus-card { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; box-shadow: 2px 2px 10px #ccc; }
+        button { background: #28a745; color: white; border: none; padding: 8px 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Tempahan Tiket Bas (C++ Backend)</h1>
+    <div id="bus-list">Memuatkan data bas...</div>
+
+    <script>
+        // Ambil data dari C++ API
+        fetch('/api/buses')
+            .then(res => res.json())
+            .then(data => {
+                let html = '';
+                data.forEach(bus => {
+                    html += `
+                        <div class="bus-card">
+                            <h3>${bus.name} (${bus.dest})</h3>
+                            <p>Masa: ${bus.time} | Harga: RM${bus.price}</p>
+                            <p>Seat Kosong: ${bus.avail}</p>
+                            <button onclick="book(${bus.id})">Tempah Sekarang</button>
+                        </div>
+                    `;
+                });
+                document.getElementById('bus-list').innerHTML = html;
+            });
+
+        function book(id) {
+            let seat = prompt("Pilih No Seat (1-20):");
+            if(seat) {
+                fetch(`/api/book/${id}/${seat}`)
+                    .then(res => res.text())
+                    .then(msg => {
+                        alert(msg);
+                        location.reload();
+                    });
+            }
+        }
+    </script>
+</body>
+</html>
